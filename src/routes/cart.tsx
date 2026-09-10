@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cart")({
       { property: "og:description", content: "Review your items and total before checkout." },
     ],
   }),
-  component: CartPage;
+  component: CartPage,
 });
 
 function CartPage() {

@@ -1,0 +1,188 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { ChevronLeft, Loader2, Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { PhoneShell } from "@/components/PhoneShell";
+import { createPaymentSession } from "@/lib/checkout.functions";
+import { money } from "@/lib/products";
+import { useShop, type Customer } from "@/lib/store";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout — KINETIC" },
+      {
+        name: "description",
+        content: "Enter your delivery details and pay securely for your KINETIC order.",
+      },
+      { property: "og:title", content: "Checkout — KINETIC" },
+      { property: "og:description", content: "Enter your delivery details and pay securely." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Checkout,
+});
+
+const fields: { key: keyof Customer; label: string; type?: string; placeholder: string; half?: boolean }[] = [
+  { key: "name", label: "Full name", placeholder: "Ada Obi" },
+  { key: "email", label: "Email", type: "email", placeholder: "ada@example.com" },
+  { key: "phone", label: "Phone", type: "tel", placeholder: "+234 801 234 5678" },
+  { key: "addressLine", label: "Address", placeholder: "12 Marina Road, Apt 4" },
+  { key: "city", label: "City", placeholder: "Lagos", half: true },
+  { key: "state", label: "State", placeholder: "Lagos", half: true },
+  { key: "postalCode", label: "Postal code", placeholder: "101001", half: true },
+  { key: "country", label: "Country", placeholder: "Nigeria", half: true },
+  { key: "note", label: "Delivery note (optional)", placeholder: "Leave at reception" },
+];
+
+const required: (keyof Customer)[] = ["name", "email", "phone", "addressLine", "city", "country"];
+
+function Checkout() {
+  const { cart, customer, saveCustomer, subtotal, shipping, total, ready } = useShop();
+  const navigate = useNavigate();
+  const startPayment = useServerFn(createPaymentSession);
+
+  const [form, setForm] = useState<Customer>(customer);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (ready) setForm(customer);
+  }, [ready, customer]);
+
+  useEffect(() => {
+    if (ready && cart.length === 0) void navigate({ to: "/cart" });
+  }, [ready, cart.length, navigate]);
+
+  const set = (key: keyof Customer, value: string) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+
+    const missing = required.filter((k) => form[k].trim().length < 2);
+    if (missing.length > 0) {
+      setError("Please fill in your name, email, phone, address, city and country.");
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) {
+      setError("That email address does not look right.");
+      return;
+    }
+
+    const trimmed = Object.fromEntries(
+      Object.entries(form).map(([k, v]) => [k, v.trim()]),
+    ) as Customer;
+    saveCustomer(trimmed);
+    setBusy(true);
+
+    try {
+      const result = await startPayment({
+        data: {
+          currency: "USD",
+          amount: Number(total.toFixed(2)),
+          items: cart.map((i) => ({ name: i.name, price: i.price, qty: i.qty })),
+          customer: trimmed,
+        },
+      });
+
+      if (!result.ok) {
+        setError(result.error);
+        setBusy(false);
+        return;
+      }
+
+      window.location.href = result.payUrl;
+    } catch (err) {
+      console.error(err);
+      setError("Something went wrong starting the payment. Please try again.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <PhoneShell hideTabs>
+      <header className="flex items-center justify-between px-5 pt-6">
+        <Link
+          to="/cart"
+          aria-label="Back to cart"
+          className="flex size-11 items-center justify-center rounded-full bg-card shadow-soft"
+        >
+          <ChevronLeft className="size-5" />
+        </Link>
+        <h1 className="text-sm font-bold">Checkout</h1>
+        <span className="size-11" />
+      </header>
+
+      <form onSubmit={handleSubmit} className="px-5 pt-5">
+        <div className="rounded-3xl bg-card p-4 shadow-soft">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Delivery details
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {fields.map((f) => (
+              <label key={f.key} className={f.half ? "col-span-1" : "col-span-2"}>
+                <span className="text-[11px] font-semibold text-muted-foreground">{f.label}</span>
+                <input
+                  value={form[f.key]}
+                  onChange={(e) => set(f.key, e.target.value)}
+                  type={f.type ?? "text"}
+                  placeholder={f.placeholder}
+                  autoComplete="on"
+                  className="mt-1 w-full rounded-2xl bg-muted px-3.5 py-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-accent"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-3xl bg-card p-4 text-sm shadow-soft">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Order summary</p>
+          <div className="mt-2 space-y-1">
+            {cart.map((item) => (
+              <div key={item.key} className="flex justify-between text-xs text-muted-foreground">
+                <span className="truncate pr-3">
+                  {item.qty} × {item.name} ({item.size})
+                </span>
+                <span className="font-semibold text-foreground">{money(item.price * item.qty)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex justify-between border-t border-border pt-3 text-muted-foreground">
+            <span>Subtotal</span>
+            <span className="font-semibold text-foreground">{money(subtotal)}</span>
+          </div>
+          <div className="flex justify-between py-1 text-muted-foreground">
+            <span>Shipping</span>
+            <span className="font-semibold text-foreground">
+              {shipping === 0 ? "Free" : money(shipping)}
+            </span>
+          </div>
+          <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-extrabold">
+            <span>Total</span>
+            <span>{money(total)}</span>
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-bold text-accent-foreground disabled:opacity-60"
+        >
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
+          {busy ? "Redirecting to payment…" : `Pay ${money(total)}`}
+        </button>
+        <p className="pb-8 pt-3 text-center text-[11px] text-muted-foreground">
+          You will be taken to our secure card payment page to finish your order.
+        </p>
+      </form>
+    </PhoneShell>
+  );
+}
