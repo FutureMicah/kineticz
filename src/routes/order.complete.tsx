@@ -31,7 +31,7 @@ export const Route = createFileRoute("/order/complete")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: OrderComplete;
+  component: OrderComplete,
 });
 
 function OrderComplete() {
