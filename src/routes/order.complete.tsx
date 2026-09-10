@@ -7,10 +7,10 @@ import { verifyPaymentReturn } from "@/lib/checkout.functions";
 import { useShop } from "@/lib/store";
 
 type Search = {
-  session?: string;
-  status?: string;
-  reference?: string;
-  signature?: string;
+  session?: string | undefined;
+  status?: string | undefined;
+  reference?: string | undefined;
+  signature?: string | undefined;
 };
 
 export const Route = createFileRoute("/order/complete")({
