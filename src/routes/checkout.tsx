@@ -25,16 +25,17 @@ export const Route = createFileRoute("/checkout")({
 });
 
 const fields: { key: keyof Customer; label: string; type?: string; placeholder: string; half?: boolean }[] = [
-  { key: "name", label: "Full name", placeholder: "Ada Obi" },
-  { key: "email", label: "Email", type: "email", placeholder: "ada@example.com" },
-  { key: "phone", label: "Phone", type: "tel", placeholder: "+234 801 234 5678" },
-  { key: "addressLine", label: "Address", placeholder: "12 Marina Road, Apt 4" },
-  { key: "city", label: "City", placeholder: "Lagos", half: true },
-  { key: "state", label: "State", placeholder: "Lagos", half: true },
-  { key: "postalCode", label: "Postal code", placeholder: "101001", half: true },
-  { key: "country", label: "Country", placeholder: "Nigeria", half: true },
-  { key: "note", label: "Delivery note (optional)", placeholder: "Leave at reception" },
+  { key: "name", label: "Full name", placeholder: "Jordan Miller" },
+  { key: "email", label: "Email", type: "email", placeholder: "jordan@example.com" },
+  { key: "phone", label: "Phone", type: "tel", placeholder: "+1 (415) 555 0134" },
+  { key: "addressLine", label: "Address", placeholder: "1420 Bryant St, Apt 4B" },
+  { key: "city", label: "City", placeholder: "San Francisco", half: true },
+  { key: "state", label: "State", placeholder: "CA", half: true },
+  { key: "postalCode", label: "ZIP code", placeholder: "94103", half: true },
+  { key: "country", label: "Country", placeholder: "United States", half: true },
+  { key: "note", label: "Delivery note (optional)", placeholder: "Leave at front desk" },
 ];
+
 
 const required: (keyof Customer)[] = ["name", "email", "phone", "addressLine", "city", "country"];
 
