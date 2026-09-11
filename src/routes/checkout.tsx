@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, Loader2, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PhoneShell } from "@/components/PhoneShell";
-import { createPaymentSession } from "@/lib/checkout.functions";
+import { createOrder } from "@/lib/checkout.functions";
 import { money } from "@/lib/products";
 import { useShop, type Customer } from "@/lib/store";
 
@@ -42,7 +42,7 @@ const required: (keyof Customer)[] = ["name", "email", "phone", "addressLine", "
 function Checkout() {
   const { cart, customer, saveCustomer, subtotal, shipping, total, ready } = useShop();
   const navigate = useNavigate();
-  const startPayment = useServerFn(createPaymentSession);
+  const startPayment = useServerFn(createOrder);
 
   const [form, setForm] = useState<Customer>(customer);
   const [error, setError] = useState("");
