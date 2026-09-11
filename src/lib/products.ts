@@ -141,7 +141,7 @@ export const products: Product[] = [
     ],
     description:
       "Structured pink mini tote with twin top handles, a detachable strap and a gold charm chain you can style your way.",
-    image: pinkTote,
+    image: pinkTote.url,
   },
   {
     id: "ruched-maxi-dress",
@@ -159,7 +159,7 @@ export const products: Product[] = [
     ],
     description:
       "Square-neck stretch jersey maxi with side ruching and a long column skirt. Lined bodice, soft hold.",
-    image: brownDress,
+    image: brownDress.url,
   },
   {
     id: "pearl-waist-beads",
@@ -173,7 +173,7 @@ export const products: Product[] = [
     colors: gold,
     description:
       "Layered glass seed-bead waist strands with freshwater pearl accents. Tie-on fit, adjustable to any waist.",
-    image: waistBeads,
+    image: waistBeads.url,
   },
   {
     id: "droplet-anklet",
@@ -190,7 +190,7 @@ export const products: Product[] = [
       { name: "Gold", value: "oklch(0.82 0.13 88)" },
     ],
     description: "Fine silver-tone chain anklet with a hanging crystal droplet and a lobster clasp.",
-    image: anklet,
+    image: anklet.url,
   },
   {
     id: "hexa-link-watch",
@@ -208,7 +208,7 @@ export const products: Product[] = [
     ],
     description:
       "Hexagon case on a matching gold-tone link bracelet with a deep burgundy dial and quartz movement.",
-    image: hexWatch,
+    image: hexWatch.url,
   },
   {
     id: "classic-gold-watch",
@@ -222,7 +222,7 @@ export const products: Product[] = [
     colors: gold,
     description:
       "Slim gold-tone case with a white dial, brushed bracelet strap and 3ATM water resistance.",
-    image: goldWatch,
+    image: goldWatch.url,
   },
   {
     id: "ruched-swimsuit",
@@ -240,7 +240,7 @@ export const products: Product[] = [
     ],
     description:
       "One-piece swimsuit with a drawstring bust, flared peplum skirt and adjustable side ties.",
-    image: purpleSwim,
+    image: purpleSwim.url,
   },
   {
     id: "crochet-lounge-set",
@@ -257,7 +257,7 @@ export const products: Product[] = [
     ],
     description:
       "Open-knit crochet wide-leg trousers paired with a matte two-piece swim set. Beach to boardwalk.",
-    image: crochetSet,
+    image: crochetSet.url,
   },
 ];
 
