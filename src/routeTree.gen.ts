@@ -16,7 +16,6 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
-import { Route as OrderCompleteRouteImport } from './routes/order.complete'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
@@ -55,11 +54,6 @@ const OrderOrderIdRoute = OrderOrderIdRouteImport.update({
   path: '/order/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrderCompleteRoute = OrderCompleteRouteImport.update({
-  id: '/order/complete',
-  path: '/order/complete',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductProductIdRoute = ProductProductIdRouteImport.update({
   id: '/product/$productId',
   path: '/product/$productId',
@@ -80,7 +74,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
-  '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -92,7 +85,6 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
-  '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -105,7 +97,6 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
-  '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -119,7 +110,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
-    | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -131,7 +121,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
-    | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
   id:
@@ -143,7 +132,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
-    | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
@@ -156,7 +144,6 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   WishlistRoute: typeof WishlistRoute
   OrderOrderIdRoute: typeof OrderOrderIdRoute
-  OrderCompleteRoute: typeof OrderCompleteRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
@@ -212,13 +199,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/order/complete': {
-      id: '/order/complete'
-      path: '/order/complete'
-      fullPath: '/order/complete'
-      preLoaderRoute: typeof OrderCompleteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/product/$productId': {
       id: '/product/$productId'
       path: '/product/$productId'
@@ -244,7 +224,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   WishlistRoute: WishlistRoute,
   OrderOrderIdRoute: OrderOrderIdRoute,
-  OrderCompleteRoute: OrderCompleteRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
