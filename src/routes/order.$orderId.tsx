@@ -8,7 +8,7 @@ import { getOrder, recordPaymentResult } from "@/lib/checkout.functions";
 import { money } from "@/lib/products";
 import { useShop } from "@/lib/store";
 
-type Search = { status?: string; ref?: string };
+type Search = { status: string | undefined; ref: string | undefined };
 
 export const Route = createFileRoute("/order/$orderId")({
   head: () => ({
