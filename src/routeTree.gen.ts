@@ -15,6 +15,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
 import { Route as OrderCompleteRouteImport } from './routes/order.complete'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -49,6 +50,11 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderOrderIdRoute = OrderOrderIdRouteImport.update({
+  id: '/order/$orderId',
+  path: '/order/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderCompleteRoute = OrderCompleteRouteImport.update({
   id: '/order/complete',
   path: '/order/complete',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
+  '/order/$orderId': typeof OrderOrderIdRoute
   '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
+  '/order/$orderId': typeof OrderOrderIdRoute
   '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
+  '/order/$orderId': typeof OrderOrderIdRoute
   '/order/complete': typeof OrderCompleteRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/profile'
     | '/wishlist'
+    | '/order/$orderId'
     | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/profile'
     | '/wishlist'
+    | '/order/$orderId'
     | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/explore'
     | '/profile'
     | '/wishlist'
+    | '/order/$orderId'
     | '/order/complete'
     | '/product/$productId'
     | '/api/public/payments/webhook'
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   ProfileRoute: typeof ProfileRoute
   WishlistRoute: typeof WishlistRoute
+  OrderOrderIdRoute: typeof OrderOrderIdRoute
   OrderCompleteRoute: typeof OrderCompleteRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order/$orderId': {
+      id: '/order/$orderId'
+      path: '/order/$orderId'
+      fullPath: '/order/$orderId'
+      preLoaderRoute: typeof OrderOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order/complete': {
       id: '/order/complete'
       path: '/order/complete'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   ProfileRoute: ProfileRoute,
   WishlistRoute: WishlistRoute,
+  OrderOrderIdRoute: OrderOrderIdRoute,
   OrderCompleteRoute: OrderCompleteRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
