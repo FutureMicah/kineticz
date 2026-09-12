@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as OrderCompleteRouteImport } from './routes/order-complete'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
@@ -38,6 +39,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderCompleteRoute = OrderCompleteRouteImport.update({
+  id: '/order-complete',
+  path: '/order-complete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
+  '/order-complete': typeof OrderCompleteRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
+  '/order-complete': typeof OrderCompleteRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
+  '/order-complete': typeof OrderCompleteRoute
   '/profile': typeof ProfileRoute
   '/wishlist': typeof WishlistRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/explore'
+    | '/order-complete'
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/explore'
+    | '/order-complete'
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/explore'
+    | '/order-complete'
     | '/profile'
     | '/wishlist'
     | '/order/$orderId'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ExploreRoute: typeof ExploreRoute
+  OrderCompleteRoute: typeof OrderCompleteRoute
   ProfileRoute: typeof ProfileRoute
   WishlistRoute: typeof WishlistRoute
   OrderOrderIdRoute: typeof OrderOrderIdRoute
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-complete': {
+      id: '/order-complete'
+      path: '/order-complete'
+      fullPath: '/order-complete'
+      preLoaderRoute: typeof OrderCompleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ExploreRoute: ExploreRoute,
+  OrderCompleteRoute: OrderCompleteRoute,
   ProfileRoute: ProfileRoute,
   WishlistRoute: WishlistRoute,
   OrderOrderIdRoute: OrderOrderIdRoute,
