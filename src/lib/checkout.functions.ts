@@ -208,3 +208,78 @@ export const recordPaymentResult = createServerFn({ method: "POST" })
     }
     return { ok: true as const, status: row?.status ?? null };
   });
+
+const returnSchema = z.object({
+  status: z.string().max(40),
+  ref: z.string().max(200).default(""),
+  orderRef: z.string().max(200).default(""),
+  sig: z.string().max(200).default(""),
+});
+
+function normaliseStatus(raw: string): "paid" | "failed" | "cancelled" | "pending" {
+  const value = raw.toLowerCase();
+  if (["paid", "success", "successful", "completed", "approved"].includes(value)) return "paid";
+  if (["failed", "failure", "declined", "error"].includes(value)) return "failed";
+  if (["cancelled", "canceled"].includes(value)) return "cancelled";
+  return "pending";
+}
+
+/** Verifies the signed result the payment site sends the shopper back with. */
+export const verifyPaymentReturn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => returnSchema.parse(data))
+  .handler(async ({ data }) => {
+    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    const status = normaliseStatus(data.status);
+    if (!secret || !data.sig) {
+      return { verified: false as const, status, order: null as OrderRecord | null };
+    }
+
+    const { hmacSha256Hex, safeEqualHex } = await import("@/lib/signing.server");
+    const expected = await hmacSha256Hex(secret, `${data.status}|${data.ref}|${data.orderRef}`);
+    const verified = safeEqualHex(data.sig, expected);
+    if (!verified) return { verified: false as const, status, order: null as OrderRecord | null };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const query = supabaseAdmin
+      .from("orders")
+      .select("id, reference, status, amount, currency, items, customer, created_at, paid_at");
+
+    const { data: row } = /^[0-9a-f-]{36}$/i.test(data.orderRef)
+      ? await query.eq("id", data.orderRef).maybeSingle()
+      : await query.eq("reference", data.orderRef || data.ref).maybeSingle();
+
+    if (!row) return { verified: true as const, status, order: null as OrderRecord | null };
+
+    if (row.status === "pending" && status !== "pending") {
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          status,
+          paid_at: status === "paid" ? new Date().toISOString() : null,
+          ...(data.ref ? { provider_reference: data.ref } : {}),
+        })
+        .eq("id", row.id)
+        .eq("status", "pending");
+    }
+
+    const customer = (row.customer ?? {}) as Record<string, string>;
+    const order: OrderRecord = {
+      id: row.id,
+      reference: row.reference,
+      status: row.status === "pending" ? status : row.status,
+      amount: Number(row.amount),
+      currency: row.currency,
+      items: (row.items ?? []) as OrderRecord["items"],
+      customer: {
+        name: customer["name"] ?? "",
+        email: customer["email"] ?? "",
+        addressLine: customer["addressLine"] ?? "",
+        city: customer["city"] ?? "",
+        country: customer["country"] ?? "",
+      },
+      createdAt: row.created_at,
+      paidAt: row.paid_at,
+    };
+
+    return { verified: true as const, status, order };
+  });
