@@ -53,11 +53,12 @@ function originOf(request: Request) {
   return new URL(request.url).origin;
 }
 
-/** Creates the order in the database, then returns a permanent order link plus the payment URL. */
+/** Creates the order, opens a signed payment session on the payment site and returns its permanent payUrl. */
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { hmacSha256Hex } = await import("@/lib/signing.server");
     const request = getRequest();
     const origin = originOf(request);
     const ref = reference();
@@ -82,27 +83,68 @@ export const createOrder = createServerFn({ method: "POST" })
     }
 
     const orderUrl = `${origin}/order/${row.id}`;
-    const params = new URLSearchParams({
+    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    if (!secret) {
+      return { ok: false as const, error: "Payments are not configured yet. Please try again later." };
+    }
+
+    const body = JSON.stringify({
       merchant: MERCHANT,
-      reference: row.reference,
-      orderId: row.id,
-      amount: amount.toFixed(2),
+      merchantReference: row.id,
+      orderRef: row.reference,
       currency: data.currency,
-      name: data.customer.name,
-      email: data.customer.email,
-      items: data.items.map((i) => `${i.qty}x ${i.name}`).join(", "),
-      returnUrl: orderUrl,
-      webhookUrl: `${origin}/api/public/payments/webhook`,
+      amount,
+      returnUrl: `${origin}/order-complete`,
+      webhookUrl: `${origin}/api/public/payment-callback`,
+      items: data.items.map((i) => ({
+        name: i.name,
+        price: Number(i.price.toFixed(2)),
+        qty: i.qty,
+      })),
+      customer: data.customer,
     });
 
-    return {
-      ok: true as const,
-      orderId: row.id,
-      reference: row.reference,
-      orderUrl,
-      payUrl: `${PAY_SITE}/pay?${params.toString()}`,
-    };
+    try {
+      const signature = await hmacSha256Hex(secret, body);
+      const res = await fetch(`${PAY_SITE}/api/public/checkout/sessions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-signature": signature },
+        body,
+      });
+
+      if (!res.ok) {
+        console.error("checkout session failed", res.status, await res.text());
+        return {
+          ok: false as const,
+          error: "The payment page could not start this order. Please try again.",
+        };
+      }
+
+      const session = (await res.json()) as { id?: string; payUrl?: string };
+      if (!session.payUrl) {
+        return { ok: false as const, error: "The payment page did not return a link. Please try again." };
+      }
+
+      if (session.id) {
+        await supabaseAdmin
+          .from("orders")
+          .update({ provider_reference: session.id })
+          .eq("id", row.id);
+      }
+
+      return {
+        ok: true as const,
+        orderId: row.id,
+        reference: row.reference,
+        orderUrl,
+        payUrl: session.payUrl,
+      };
+    } catch (err) {
+      console.error("checkout session error", err);
+      return { ok: false as const, error: "We could not reach the payment page. Please try again." };
+    }
   });
+
 
 /** Public read of a single order by its unguessable id — powers the permanent, shareable order link. */
 export const getOrder = createServerFn({ method: "GET" })
@@ -165,4 +207,79 @@ export const recordPaymentResult = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
     return { ok: true as const, status: row?.status ?? null };
+  });
+
+const returnSchema = z.object({
+  status: z.string().max(40),
+  ref: z.string().max(200).default(""),
+  orderRef: z.string().max(200).default(""),
+  sig: z.string().max(200).default(""),
+});
+
+function normaliseStatus(raw: string): "paid" | "failed" | "cancelled" | "pending" {
+  const value = raw.toLowerCase();
+  if (["paid", "success", "successful", "completed", "approved"].includes(value)) return "paid";
+  if (["failed", "failure", "declined", "error"].includes(value)) return "failed";
+  if (["cancelled", "canceled"].includes(value)) return "cancelled";
+  return "pending";
+}
+
+/** Verifies the signed result the payment site sends the shopper back with. */
+export const verifyPaymentReturn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => returnSchema.parse(data))
+  .handler(async ({ data }) => {
+    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    const status = normaliseStatus(data.status);
+    if (!secret || !data.sig) {
+      return { verified: false as const, status, order: null as OrderRecord | null };
+    }
+
+    const { hmacSha256Hex, safeEqualHex } = await import("@/lib/signing.server");
+    const expected = await hmacSha256Hex(secret, `${data.status}|${data.ref}|${data.orderRef}`);
+    const verified = safeEqualHex(data.sig, expected);
+    if (!verified) return { verified: false as const, status, order: null as OrderRecord | null };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const query = supabaseAdmin
+      .from("orders")
+      .select("id, reference, status, amount, currency, items, customer, created_at, paid_at");
+
+    const { data: row } = /^[0-9a-f-]{36}$/i.test(data.orderRef)
+      ? await query.eq("id", data.orderRef).maybeSingle()
+      : await query.eq("reference", data.orderRef || data.ref).maybeSingle();
+
+    if (!row) return { verified: true as const, status, order: null as OrderRecord | null };
+
+    if (row.status === "pending" && status !== "pending") {
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          status,
+          paid_at: status === "paid" ? new Date().toISOString() : null,
+          ...(data.ref ? { provider_reference: data.ref } : {}),
+        })
+        .eq("id", row.id)
+        .eq("status", "pending");
+    }
+
+    const customer = (row.customer ?? {}) as Record<string, string>;
+    const order: OrderRecord = {
+      id: row.id,
+      reference: row.reference,
+      status: row.status === "pending" ? status : row.status,
+      amount: Number(row.amount),
+      currency: row.currency,
+      items: (row.items ?? []) as OrderRecord["items"],
+      customer: {
+        name: customer["name"] ?? "",
+        email: customer["email"] ?? "",
+        addressLine: customer["addressLine"] ?? "",
+        city: customer["city"] ?? "",
+        country: customer["country"] ?? "",
+      },
+      createdAt: row.created_at,
+      paidAt: row.paid_at,
+    };
+
+    return { verified: true as const, status, order };
   });
