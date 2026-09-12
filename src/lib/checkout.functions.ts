@@ -228,29 +228,41 @@ function normaliseStatus(raw: string): "paid" | "failed" | "cancelled" | "pendin
 export const verifyPaymentReturn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => returnSchema.parse(data))
   .handler(async ({ data }) => {
-    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    const hasParams = Boolean(data.status || data.orderRef || data.ref);
     const status = normaliseStatus(data.status);
-    if (!secret || !data.sig) {
-      return { verified: false as const, status, order: null as OrderRecord | null };
+    const empty = {
+      hasParams,
+      verified: false as boolean,
+      status,
+      order: null as OrderRecord | null,
+    };
+    if (!hasParams) return empty;
+
+    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    let verified = false;
+    if (secret && data.sig) {
+      const { hmacSha256Hex, safeEqualHex } = await import("@/lib/signing.server");
+      const expected = await hmacSha256Hex(secret, `${data.status}|${data.ref}|${data.orderRef}`);
+      verified = safeEqualHex(data.sig, expected);
     }
 
-    const { hmacSha256Hex, safeEqualHex } = await import("@/lib/signing.server");
-    const expected = await hmacSha256Hex(secret, `${data.status}|${data.ref}|${data.orderRef}`);
-    const verified = safeEqualHex(data.sig, expected);
-    if (!verified) return { verified: false as const, status, order: null as OrderRecord | null };
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const key = data.orderRef || data.ref;
+    if (!key) return { ...empty, verified };
+
     const query = supabaseAdmin
       .from("orders")
       .select("id, reference, status, amount, currency, items, customer, created_at, paid_at");
 
-    const { data: row } = /^[0-9a-f-]{36}$/i.test(data.orderRef)
-      ? await query.eq("id", data.orderRef).maybeSingle()
-      : await query.eq("reference", data.orderRef || data.ref).maybeSingle();
+    const { data: row } = /^[0-9a-f-]{8}-[0-9a-f-]{27}$/i.test(key)
+      ? await query.eq("id", key).maybeSingle()
+      : await query.eq("reference", key).maybeSingle();
 
-    if (!row) return { verified: true as const, status, order: null as OrderRecord | null };
+    if (!row) return { ...empty, verified };
 
-    if (row.status === "pending" && status !== "pending") {
+    // Only a verified return may change the order; otherwise we simply show
+    // what the database says (the background webhook keeps it correct).
+    if (verified && row.status === "pending" && status !== "pending") {
       await supabaseAdmin
         .from("orders")
         .update({
@@ -262,11 +274,14 @@ export const verifyPaymentReturn = createServerFn({ method: "POST" })
         .eq("status", "pending");
     }
 
+    const effective =
+      verified && row.status === "pending" ? status : (row.status as OrderRecord["status"]);
+
     const customer = (row.customer ?? {}) as Record<string, string>;
     const order: OrderRecord = {
       id: row.id,
       reference: row.reference,
-      status: row.status === "pending" ? status : row.status,
+      status: effective,
       amount: Number(row.amount),
       currency: row.currency,
       items: (row.items ?? []) as OrderRecord["items"],
@@ -281,5 +296,6 @@ export const verifyPaymentReturn = createServerFn({ method: "POST" })
       paidAt: row.paid_at,
     };
 
-    return { verified: true as const, status, order };
+    return { hasParams, verified, status: normaliseStatus(effective), order };
   });
+
