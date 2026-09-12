@@ -53,11 +53,12 @@ function originOf(request: Request) {
   return new URL(request.url).origin;
 }
 
-/** Creates the order in the database, then returns a permanent order link plus the payment URL. */
+/** Creates the order, opens a signed payment session on the payment site and returns its permanent payUrl. */
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { hmacSha256Hex } = await import("@/lib/signing.server");
     const request = getRequest();
     const origin = originOf(request);
     const ref = reference();
@@ -82,27 +83,68 @@ export const createOrder = createServerFn({ method: "POST" })
     }
 
     const orderUrl = `${origin}/order/${row.id}`;
-    const params = new URLSearchParams({
+    const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    if (!secret) {
+      return { ok: false as const, error: "Payments are not configured yet. Please try again later." };
+    }
+
+    const body = JSON.stringify({
       merchant: MERCHANT,
-      reference: row.reference,
-      orderId: row.id,
-      amount: amount.toFixed(2),
+      merchantReference: row.id,
+      orderRef: row.reference,
       currency: data.currency,
-      name: data.customer.name,
-      email: data.customer.email,
-      items: data.items.map((i) => `${i.qty}x ${i.name}`).join(", "),
-      returnUrl: orderUrl,
-      webhookUrl: `${origin}/api/public/payments/webhook`,
+      amount,
+      returnUrl: `${origin}/order-complete`,
+      webhookUrl: `${origin}/api/public/payment-callback`,
+      items: data.items.map((i) => ({
+        name: i.name,
+        price: Number(i.price.toFixed(2)),
+        qty: i.qty,
+      })),
+      customer: data.customer,
     });
 
-    return {
-      ok: true as const,
-      orderId: row.id,
-      reference: row.reference,
-      orderUrl,
-      payUrl: `${PAY_SITE}/pay?${params.toString()}`,
-    };
+    try {
+      const signature = await hmacSha256Hex(secret, body);
+      const res = await fetch(`${PAY_SITE}/api/public/checkout/sessions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-signature": signature },
+        body,
+      });
+
+      if (!res.ok) {
+        console.error("checkout session failed", res.status, await res.text());
+        return {
+          ok: false as const,
+          error: "The payment page could not start this order. Please try again.",
+        };
+      }
+
+      const session = (await res.json()) as { id?: string; payUrl?: string };
+      if (!session.payUrl) {
+        return { ok: false as const, error: "The payment page did not return a link. Please try again." };
+      }
+
+      if (session.id) {
+        await supabaseAdmin
+          .from("orders")
+          .update({ provider_reference: session.id })
+          .eq("id", row.id);
+      }
+
+      return {
+        ok: true as const,
+        orderId: row.id,
+        reference: row.reference,
+        orderUrl,
+        payUrl: session.payUrl,
+      };
+    } catch (err) {
+      console.error("checkout session error", err);
+      return { ok: false as const, error: "We could not reach the payment page. Please try again." };
+    }
   });
+
 
 /** Public read of a single order by its unguessable id — powers the permanent, shareable order link. */
 export const getOrder = createServerFn({ method: "GET" })
