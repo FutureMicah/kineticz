@@ -111,6 +111,7 @@ function OrderComplete() {
           <Link
             to="/order/$orderId"
             params={{ orderId: order.id }}
+            search={{ status: undefined, ref: undefined }}
             className="flex w-full items-center justify-center rounded-full bg-accent py-3.5 text-sm font-bold text-accent-foreground"
           >
             View your order
