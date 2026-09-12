@@ -61,15 +61,19 @@ function OrderComplete() {
     );
   }
 
+  const hasParams = data?.hasParams ?? false;
   const verified = data?.verified ?? false;
   const status = data?.status ?? "pending";
   const order = data?.order ?? null;
-  const paid = verified && status === "paid";
+  const paid = status === "paid";
+  const unconfirmed = hasParams && !verified && !order;
 
   return (
     <PhoneShell hideTabs>
       <div className="px-5 pt-12 text-center">
-        {!verified ? (
+        {!hasParams ? (
+          <Clock className="mx-auto size-14 text-muted-foreground" />
+        ) : unconfirmed ? (
           <ShieldAlert className="mx-auto size-14 text-destructive" />
         ) : paid ? (
           <CheckCircle2 className="mx-auto size-14 text-accent" />
@@ -80,23 +84,27 @@ function OrderComplete() {
         )}
 
         <h1 className="mt-4 text-xl font-extrabold">
-          {!verified
-            ? "We could not confirm this result"
-            : paid
-              ? "Payment successful"
-              : status === "pending"
-                ? "Awaiting payment"
-                : "Payment not completed"}
+          {!hasParams
+            ? "Nothing to confirm here"
+            : unconfirmed
+              ? "We could not find this order"
+              : paid
+                ? "Payment successful"
+                : status === "pending"
+                  ? "Awaiting payment"
+                  : "Payment not completed"}
         </h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          {!verified
-            ? "This confirmation link could not be verified. If you paid, your order will still update automatically."
-            : paid
-              ? "Thanks! Your payment came through and we are preparing your order."
-              : status === "pending"
-                ? "Your order is saved and will confirm here as soon as the payment clears."
-                : "Your payment did not go through. Nothing was charged — you can try again."}
+          {!hasParams
+            ? "This page shows your payment result after you come back from the payment page."
+            : unconfirmed
+              ? "This confirmation link is incomplete. If you paid, your order still updates automatically — open it from your order link."
+              : paid
+                ? "Thanks! Your payment came through and we are preparing your order."
+                : status === "pending"
+                  ? "Your order is saved and will confirm here as soon as the payment clears."
+                  : "Your payment did not go through. Nothing was charged — you can try again."}
         </p>
 
         {order && (
@@ -118,7 +126,7 @@ function OrderComplete() {
           </Link>
         )}
 
-        {verified && !paid && (
+        {order && !paid && (
           <Link
             to="/checkout"
             className="mt-3 flex w-full items-center justify-center rounded-full bg-muted py-3.5 text-sm font-bold"
@@ -126,6 +134,7 @@ function OrderComplete() {
             Try payment again
           </Link>
         )}
+
 
         <Link
           to="/"
