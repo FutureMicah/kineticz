@@ -46,21 +46,51 @@ export const Route = createFileRoute("/api/public/payment-callback")({
 
         const status = normalise(parsed.data.status);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { error } = await supabaseAdmin
-          .from("orders")
-          .update({
-            status,
-            paid_at: status === "paid" ? new Date().toISOString() : null,
-            ...(parsed.data.paymentReference
-              ? { provider_reference: parsed.data.paymentReference }
-              : {}),
-          })
-          .eq("id", parsed.data.merchantReference);
+        const patch = {
+          status,
+          paid_at: status === "paid" ? new Date().toISOString() : null,
+          ...(parsed.data.paymentReference
+            ? { provider_reference: parsed.data.paymentReference }
+            : {}),
+        };
 
-        if (error) {
-          console.error("payment callback update failed", error);
-          return new Response("Could not update order", { status: 500 });
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          parsed.data.merchantReference,
+        );
+
+        let updated = 0;
+        if (isUuid) {
+          const byId = await supabaseAdmin
+            .from("orders")
+            .update(patch)
+            .eq("id", parsed.data.merchantReference)
+            .select("id");
+          if (byId.error) {
+            console.error("payment callback update failed", byId.error);
+            return new Response("Could not update order", { status: 500 });
+          }
+          updated = byId.data?.length ?? 0;
         }
+
+        if (updated === 0) {
+          // Fall back to our own order reference or the payment-session id.
+          for (const column of ["reference", "provider_reference"] as const) {
+            const key = column === "provider_reference"
+              ? parsed.data.sessionId ?? parsed.data.merchantReference
+              : parsed.data.merchantReference;
+            if (!key) continue;
+            const res = await supabaseAdmin.from("orders").update(patch).eq(column, key).select("id");
+            if (res.error) {
+              console.error("payment callback update failed", res.error);
+              return new Response("Could not update order", { status: 500 });
+            }
+            updated = res.data?.length ?? 0;
+            if (updated > 0) break;
+          }
+        }
+
+        if (updated === 0) return new Response("Order not found", { status: 404 });
+
 
         return new Response("ok");
       },

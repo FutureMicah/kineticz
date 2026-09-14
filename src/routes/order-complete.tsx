@@ -12,8 +12,10 @@ type Search = {
   status: string;
   ref: string;
   orderRef: string;
+  session: string;
   sig: string;
 };
+
 
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -31,7 +33,8 @@ export const Route = createFileRoute("/order-complete")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     status: str(search["status"]),
     ref: str(search["ref"]) || str(search["reference"]),
-    orderRef: str(search["orderRef"]) || str(search["merchantReference"]) || str(search["session"]),
+    orderRef: str(search["orderRef"]) || str(search["merchantReference"]),
+    session: str(search["session"]) || str(search["sessionId"]),
     sig: str(search["sig"]) || str(search["signature"]),
   }),
   component: OrderComplete,
@@ -43,9 +46,10 @@ function OrderComplete() {
   const { clearCart } = useShop();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["payment-return", search.status, search.ref, search.orderRef, search.sig],
+    queryKey: ["payment-return", search.status, search.ref, search.orderRef, search.session, search.sig],
     queryFn: () => verify({ data: search }),
   });
+
 
   useEffect(() => {
     if (data?.verified && data.status === "paid") clearCart();

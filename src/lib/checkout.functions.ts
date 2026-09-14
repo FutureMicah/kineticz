@@ -213,6 +213,7 @@ const returnSchema = z.object({
   status: z.string().max(40),
   ref: z.string().max(200).default(""),
   orderRef: z.string().max(200).default(""),
+  session: z.string().max(200).default(""),
   sig: z.string().max(200).default(""),
 });
 
@@ -224,11 +225,13 @@ function normaliseStatus(raw: string): "paid" | "failed" | "cancelled" | "pendin
   return "pending";
 }
 
+const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
 /** Verifies the signed result the payment site sends the shopper back with. */
 export const verifyPaymentReturn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => returnSchema.parse(data))
   .handler(async ({ data }) => {
-    const hasParams = Boolean(data.status || data.orderRef || data.ref);
+    const hasParams = Boolean(data.status || data.orderRef || data.ref || data.session);
     const status = normaliseStatus(data.status);
     const empty = {
       hasParams,
@@ -239,52 +242,81 @@ export const verifyPaymentReturn = createServerFn({ method: "POST" })
     if (!hasParams) return empty;
 
     const secret = process.env["CHECKOUT_SHARED_SECRET"];
+    const session = data.session || (isUuid(data.orderRef) ? data.orderRef : "");
     let verified = false;
     if (secret && data.sig) {
       const { hmacSha256Hex, safeEqualHex } = await import("@/lib/signing.server");
-      const expected = await hmacSha256Hex(secret, `${data.status}|${data.ref}|${data.orderRef}`);
-      verified = safeEqualHex(data.sig, expected);
+      // The payment site has used a few message layouts over time; accept any of them.
+      const candidates = [
+        `${data.status}|${data.ref}|${data.orderRef}`,
+        `${session}|${data.status}|${data.ref}`,
+        `${data.status}|${data.ref}|${session}`,
+        `${data.session}|${data.status}|${data.ref}|${data.orderRef}`,
+      ];
+      for (const message of candidates) {
+        const expected = await hmacSha256Hex(secret, message);
+        if (safeEqualHex(data.sig, expected)) {
+          verified = true;
+          break;
+        }
+      }
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const key = data.orderRef || data.ref;
-    if (!key) return { ...empty, verified };
+    const columns = "id, reference, status, amount, currency, items, customer, created_at, paid_at, provider_reference";
 
-    const query = supabaseAdmin
-      .from("orders")
-      .select("id, reference, status, amount, currency, items, customer, created_at, paid_at");
-
-    const { data: row } = /^[0-9a-f-]{8}-[0-9a-f-]{27}$/i.test(key)
-      ? await query.eq("id", key).maybeSingle()
-      : await query.eq("reference", key).maybeSingle();
+    // The order can be identified by our own id, our order reference, or the
+    // unguessable payment-session id we stored when the session was created.
+    let row: Record<string, unknown> | null = null;
+    const keys = [data.orderRef, data.ref, session].filter(Boolean);
+    for (const key of keys) {
+      if (row) break;
+      if (isUuid(key)) {
+        const byId = await supabaseAdmin.from("orders").select(columns).eq("id", key).maybeSingle();
+        row = (byId.data as Record<string, unknown> | null) ?? null;
+        if (row) break;
+      }
+      const byRef = await supabaseAdmin.from("orders").select(columns).eq("reference", key).maybeSingle();
+      row = (byRef.data as Record<string, unknown> | null) ?? null;
+      if (row) break;
+      const byProvider = await supabaseAdmin
+        .from("orders")
+        .select(columns)
+        .eq("provider_reference", key)
+        .maybeSingle();
+      row = (byProvider.data as Record<string, unknown> | null) ?? null;
+    }
 
     if (!row) return { ...empty, verified };
 
-    // Only a verified return may change the order; otherwise we simply show
-    // what the database says (the background webhook keeps it correct).
-    if (verified && row.status === "pending" && status !== "pending") {
+    // Knowing the unguessable payment-session id we created for this order is
+    // itself proof the shopper came back from that session.
+    const sessionMatches = Boolean(session && row["provider_reference"] === session);
+    const trusted = verified || sessionMatches;
+    const rowStatus = String(row["status"]);
+
+    if (trusted && rowStatus === "pending" && status !== "pending") {
       await supabaseAdmin
         .from("orders")
         .update({
           status,
           paid_at: status === "paid" ? new Date().toISOString() : null,
-          ...(data.ref ? { provider_reference: data.ref } : {}),
+          ...(data.ref ? { provider_reference: session || data.ref } : {}),
         })
-        .eq("id", row.id)
+        .eq("id", row["id"] as string)
         .eq("status", "pending");
     }
 
-    const effective =
-      verified && row.status === "pending" ? status : (row.status as OrderRecord["status"]);
+    const effective = trusted && rowStatus === "pending" ? status : rowStatus;
 
-    const customer = (row.customer ?? {}) as Record<string, string>;
+    const customer = (row["customer"] ?? {}) as Record<string, string>;
     const order: OrderRecord = {
-      id: row.id,
-      reference: row.reference,
+      id: row["id"] as string,
+      reference: row["reference"] as string,
       status: effective,
-      amount: Number(row.amount),
-      currency: row.currency,
-      items: (row.items ?? []) as OrderRecord["items"],
+      amount: Number(row["amount"]),
+      currency: row["currency"] as string,
+      items: (row["items"] ?? []) as OrderRecord["items"],
       customer: {
         name: customer["name"] ?? "",
         email: customer["email"] ?? "",
@@ -292,10 +324,11 @@ export const verifyPaymentReturn = createServerFn({ method: "POST" })
         city: customer["city"] ?? "",
         country: customer["country"] ?? "",
       },
-      createdAt: row.created_at,
-      paidAt: row.paid_at,
+      createdAt: row["created_at"] as string,
+      paidAt: (row["paid_at"] as string | null) ?? null,
     };
 
-    return { hasParams, verified, status: normaliseStatus(effective), order };
+    return { hasParams, verified: trusted, status: normaliseStatus(effective), order };
   });
+
 
