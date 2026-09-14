@@ -12,8 +12,10 @@ type Search = {
   status: string;
   ref: string;
   orderRef: string;
+  session: string;
   sig: string;
 };
+
 
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
