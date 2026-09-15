@@ -31,7 +31,7 @@ export function CartButton() {
 function TabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav className="pointer-events-auto sticky bottom-3 z-20 mx-4 mt-4 flex h-[66px] items-center justify-around rounded-[24px] bg-card px-2 shadow-float">
+    <nav className="pointer-events-auto sticky bottom-3 z-20 mx-4 mt-4 flex h-[66px] items-center justify-around rounded-[24px] bg-card px-2 shadow-float md:hidden">
       {tabs.map(({ to, label, icon: Icon }) => {
         const active = pathname === to;
         return (
@@ -54,13 +54,62 @@ function TabBar() {
   );
 }
 
-export function PhoneShell({ children, hideTabs }: { children: ReactNode; hideTabs?: boolean }) {
+function DesktopNav() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <div className="flex min-h-screen justify-center bg-shell py-0 md:py-8">
-      <div className="relative flex w-full max-w-[420px] flex-col bg-background md:min-h-[860px] md:rounded-[44px] md:border-[10px] md:border-frame md:shadow-float">
-        <div className="flex flex-1 flex-col overflow-hidden md:rounded-[34px]">
-          <div className="flex-1 overflow-y-auto pb-2">{children}</div>
-          {!hideTabs && <TabBar />}
+    <header className="sticky top-0 z-30 hidden border-b border-border bg-background/90 backdrop-blur md:block">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-8 px-8 py-4">
+        <Link to="/" className="text-lg font-extrabold tracking-tight">
+          KINETIC
+        </Link>
+        <nav className="flex items-center gap-1">
+          {tabs.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className={
+                pathname === to
+                  ? "rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
+                  : "rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              }
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto">
+          <CartButton />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function PhoneShell({
+  children,
+  hideTabs,
+  narrow,
+}: {
+  children: ReactNode;
+  hideTabs?: boolean;
+  narrow?: boolean;
+}) {
+  return (
+    <div className="min-h-screen bg-background">
+      <DesktopNav />
+      <div className="flex justify-center">
+        <div
+          className={
+            narrow
+              ? "flex w-full max-w-[520px] flex-col md:px-8 md:py-8"
+              : "flex w-full max-w-[420px] flex-col md:max-w-6xl md:px-8 md:py-8"
+          }
+        >
+          <div className="flex flex-1 flex-col">
+            <div className="flex-1 pb-2">{children}</div>
+            {!hideTabs && <TabBar />}
+            {hideTabs && <div className="md:hidden" />}
+          </div>
         </div>
       </div>
     </div>
