@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { quoteShipping } from "@/lib/shipping";
 
 export type CartItem = {
   key: string;
@@ -37,6 +38,8 @@ type ShopState = {
   count: number;
   subtotal: number;
   shipping: number;
+  shippingZone: string;
+  shippingEta: string;
   total: number;
 };
 
@@ -92,7 +95,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ShopState>(() => {
     const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const shipping = cart.length === 0 || subtotal > 200 ? 0 : 9.99;
+    const quote = quoteShipping(subtotal, customer, cart.length);
+    const shipping = quote.cost;
     return {
       cart,
       wishlist,
@@ -101,6 +105,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       count: cart.reduce((n, i) => n + i.qty, 0),
       subtotal,
       shipping,
+      shippingZone: quote.zone,
+      shippingEta: quote.eta,
       total: subtotal + shipping,
       addToCart: (item) =>
         setCart((prev) => {
