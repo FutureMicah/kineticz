@@ -17,12 +17,12 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { cart, setQty, removeItem, subtotal, shipping, total } = useShop();
+  const { cart, setQty, removeItem, subtotal, shipping, shippingZone, shippingEta, total } = useShop();
   const navigate = useNavigate();
 
   return (
     <PhoneShell hideTabs>
-      <header className="flex items-center justify-between px-5 pt-6">
+      <header className="flex items-center justify-between px-5 pt-6 lg:px-0 lg:pt-2">
         <button
           type="button"
           aria-label="Go back"
@@ -50,74 +50,77 @@ function CartPage() {
         </div>
       ) : (
         <>
-          <div className="space-y-3 px-5 pt-5">
-            {cart.map((item) => (
-              <div key={item.key} className="flex gap-3 rounded-3xl bg-card p-3 shadow-soft">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  width={800}
-                  height={800}
-                  loading="lazy"
-                  className="size-20 rounded-2xl bg-muted object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Size {item.size} · {item.color}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <p className="text-sm font-bold">{money(item.price * item.qty)}</p>
-                    <div className="flex items-center gap-2 rounded-full bg-muted px-2 py-1">
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        onClick={() => setQty(item.key, item.qty - 1)}
-                      >
-                        <Minus className="size-3.5" />
-                      </button>
-                      <span className="w-5 text-center text-xs font-bold">{item.qty}</span>
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        onClick={() => setQty(item.key, item.qty + 1)}
-                      >
-                        <Plus className="size-3.5" />
+          <div className="grid gap-5 px-5 pt-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.6fr)] lg:items-start lg:gap-8 lg:px-0">
+            <div className="space-y-3">
+              {cart.map((item) => (
+                <div key={item.key} className="flex gap-3 rounded-3xl bg-card p-3 shadow-soft lg:gap-5 lg:p-4">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={800}
+                    height={800}
+                    loading="lazy"
+                    className="size-20 rounded-2xl bg-muted object-cover lg:size-28"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold lg:text-base">{item.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Size {item.size} · {item.color}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <p className="text-sm font-bold">{money(item.price * item.qty)}</p>
+                      <div className="flex items-center gap-2 rounded-full bg-muted px-2 py-1">
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          onClick={() => setQty(item.key, item.qty - 1)}
+                        >
+                          <Minus className="size-3.5" />
+                        </button>
+                        <span className="w-5 text-center text-xs font-bold">{item.qty}</span>
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          onClick={() => setQty(item.key, item.qty + 1)}
+                        >
+                          <Plus className="size-3.5" />
+                        </button>
+                      </div>
+                      <button type="button" aria-label="Remove item" onClick={() => removeItem(item.key)}>
+                        <Trash2 className="size-4 text-muted-foreground" />
                       </button>
                     </div>
-                    <button type="button" aria-label="Remove item" onClick={() => removeItem(item.key)}>
-                      <Trash2 className="size-4 text-muted-foreground" />
-                    </button>
                   </div>
                 </div>
+              ))}
+            </div>
+
+            <div className="rounded-3xl bg-card p-4 text-sm shadow-soft lg:sticky lg:top-24 lg:p-6">
+              <h2 className="font-bold">Order summary</h2>
+              <div className="mt-3 flex justify-between py-1 text-muted-foreground">
+                <span>Subtotal</span>
+                <span className="font-semibold text-foreground">{money(subtotal)}</span>
               </div>
-            ))}
-          </div>
-
-          <div className="mx-5 mt-4 rounded-3xl bg-card p-4 text-sm shadow-soft">
-            <div className="flex justify-between py-1 text-muted-foreground">
-              <span>Subtotal</span>
-              <span className="font-semibold text-foreground">{money(subtotal)}</span>
+              <div className="flex items-start justify-between gap-4 py-1 text-muted-foreground">
+                <div>
+                  <p>Shipping</p>
+                  <p className="mt-1 text-[11px] leading-relaxed">{shippingZone} · {shippingEta}</p>
+                </div>
+                <span className="shrink-0 font-semibold text-foreground">
+                  {shipping === 0 ? "Free" : money(shipping)}
+                </span>
+              </div>
+              <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-extrabold">
+                <span>Total</span>
+                <span>{money(total)}</span>
+              </div>
+              <Link
+                to="/checkout"
+                className="mt-4 block rounded-full bg-accent py-3.5 text-center text-sm font-bold text-accent-foreground"
+              >
+                Checkout · {money(total)}
+              </Link>
             </div>
-            <div className="flex justify-between py-1 text-muted-foreground">
-              <span>Shipping</span>
-              <span className="font-semibold text-foreground">
-                {shipping === 0 ? "Free" : money(shipping)}
-              </span>
-            </div>
-            <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-extrabold">
-              <span>Total</span>
-              <span>{money(total)}</span>
-            </div>
-          </div>
-
-          <div className="px-5 pb-8 pt-4">
-            <Link
-              to="/checkout"
-              className="block rounded-full bg-accent py-3.5 text-center text-sm font-bold text-accent-foreground"
-            >
-              Checkout · {money(total)}
-            </Link>
           </div>
         </>
       )}

@@ -58,7 +58,7 @@ function DesktopNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <header className="sticky top-0 z-30 hidden border-b border-border bg-background/90 backdrop-blur md:block">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-8 px-8 py-4">
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-8 px-8 py-4">
         <Link to="/" className="text-lg font-extrabold tracking-tight">
           KINETIC
         </Link>
@@ -102,7 +102,7 @@ export function PhoneShell({
           className={
             narrow
               ? "flex w-full max-w-[520px] flex-col md:px-8 md:py-8"
-              : "flex w-full max-w-[420px] flex-col md:max-w-6xl md:px-8 md:py-8"
+              : "flex w-full max-w-[420px] flex-col md:max-w-7xl md:px-8 md:py-8"
           }
         >
           <div className="flex flex-1 flex-col">

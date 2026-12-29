@@ -43,7 +43,7 @@ function ProductDetail() {
 
   return (
     <PhoneShell hideTabs>
-      <header className="flex items-center justify-between px-5 pt-6">
+      <header className="flex items-center justify-between px-5 pt-6 lg:px-0 lg:pt-2">
         <button
           type="button"
           aria-label="Go back"
@@ -56,25 +56,26 @@ function ProductDetail() {
         <CartButton />
       </header>
 
-      <div className="relative mx-5 mt-5 overflow-hidden rounded-[28px] bg-muted">
-        <img
-          src={product.image}
-          alt={product.name}
-          width={800}
-          height={800}
-          className="aspect-square w-full object-cover"
-        />
-        <button
-          type="button"
-          aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
-          onClick={() => toggleWishlist(product.id)}
-          className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-card shadow-soft"
-        >
-          <Heart className={liked ? "size-5 fill-destructive text-destructive" : "size-5"} />
-        </button>
-      </div>
+      <div className="px-5 pt-5 lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-10 lg:px-0">
+        <div className="relative overflow-hidden rounded-[28px] bg-muted">
+          <img
+            src={product.image}
+            alt={product.name}
+            width={800}
+            height={800}
+            className="aspect-square w-full object-cover"
+          />
+          <button
+            type="button"
+            aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
+            onClick={() => toggleWishlist(product.id)}
+            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-card shadow-soft"
+          >
+            <Heart className={liked ? "size-5 fill-destructive text-destructive" : "size-5"} />
+          </button>
+        </div>
 
-      <div className="px-5 pt-5">
+        <div className="pt-5 lg:pt-0">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {product.category}
         </p>
@@ -133,13 +134,19 @@ function ProductDetail() {
           ))}
         </div>
 
-        <p className="mt-5 text-sm font-bold">Colors</p>
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <p className="text-sm font-bold">Colors</p>
+          <p aria-live="polite" className="text-xs font-semibold text-muted-foreground">
+            Selected: {color}
+          </p>
+        </div>
         <div className="mt-2 flex gap-3">
           {product.colors.map((c) => (
             <button
               key={c.name}
               type="button"
               aria-label={c.name}
+              aria-pressed={color === c.name}
               onClick={() => setColor(c.name)}
               style={{ backgroundColor: c.value }}
               className={
@@ -166,9 +173,10 @@ function ProductDetail() {
 
         <p className="mt-5 text-sm font-bold">Description</p>
         <p className="mt-1 pb-4 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+        </div>
       </div>
 
-      <div className="sticky bottom-0 mt-2 flex items-center gap-4 border-t border-border bg-background/95 px-5 py-4 backdrop-blur">
+      <div className="sticky bottom-0 mt-2 flex items-center gap-4 border-t border-border bg-background/95 px-5 py-4 backdrop-blur lg:static lg:mt-8 lg:rounded-3xl lg:border lg:px-5">
         <div>
           <p className="text-xs text-muted-foreground">Total price</p>
           <p className="text-lg font-extrabold">{money(product.price * qty)}</p>

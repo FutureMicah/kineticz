@@ -104,7 +104,7 @@ function Checkout() {
 
   return (
     <PhoneShell hideTabs>
-      <header className="flex items-center justify-between px-5 pt-6">
+      <header className="flex items-center justify-between px-5 pt-6 lg:px-0 lg:pt-2">
         <Link
           to="/cart"
           aria-label="Back to cart"
@@ -116,8 +116,11 @@ function Checkout() {
         <span className="size-11" />
       </header>
 
-      <form onSubmit={handleSubmit} className="px-5 pt-5">
-        <div className="rounded-3xl bg-card p-4 shadow-soft">
+      <form
+        onSubmit={handleSubmit}
+        className="grid gap-4 px-5 pt-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-start lg:gap-6 lg:px-0"
+      >
+        <div className="rounded-3xl bg-card p-4 shadow-soft lg:p-6">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Delivery details
           </p>
@@ -138,13 +141,13 @@ function Checkout() {
           </div>
         </div>
 
-        <div className="mt-4 rounded-3xl bg-card p-4 text-sm shadow-soft">
+        <div className="rounded-3xl bg-card p-4 text-sm shadow-soft lg:sticky lg:top-24 lg:p-6">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Order summary</p>
           <div className="mt-2 space-y-1">
             {cart.map((item) => (
               <div key={item.key} className="flex justify-between text-xs text-muted-foreground">
                 <span className="truncate pr-3">
-                  {item.qty} × {item.name} ({item.size})
+                  {item.qty} × {item.name} ({item.size}, {item.color})
                 </span>
                 <span className="font-semibold text-foreground">{money(item.price * item.qty)}</span>
               </div>
@@ -154,9 +157,12 @@ function Checkout() {
             <span>Subtotal</span>
             <span className="font-semibold text-foreground">{money(subtotal)}</span>
           </div>
-          <div className="flex justify-between py-1 text-muted-foreground">
-            <span>Shipping</span>
-            <span className="font-semibold text-foreground">
+          <div className="flex items-start justify-between gap-4 py-1 text-muted-foreground">
+            <div>
+              <p>Shipping</p>
+              <p className="mt-1 text-[11px] leading-relaxed">{shippingZone} · {shippingEta}</p>
+            </div>
+            <span className="shrink-0 font-semibold text-foreground">
               {shipping === 0 ? "Free" : money(shipping)}
             </span>
           </div>
@@ -164,25 +170,25 @@ function Checkout() {
             <span>Total</span>
             <span>{money(total)}</span>
           </div>
-        </div>
 
-        {error && (
-          <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive">
-            {error}
+          {error && (
+            <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-bold text-accent-foreground disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
+            {busy ? "Redirecting to payment…" : `Pay ${money(total)}`}
+          </button>
+          <p className="pb-2 pt-3 text-center text-[11px] text-muted-foreground">
+            You will be taken to our secure card payment page to finish your order.
           </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-bold text-accent-foreground disabled:opacity-60"
-        >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
-          {busy ? "Redirecting to payment…" : `Pay ${money(total)}`}
-        </button>
-        <p className="pb-8 pt-3 text-center text-[11px] text-muted-foreground">
-          You will be taken to our secure card payment page to finish your order.
-        </p>
+        </div>
       </form>
     </PhoneShell>
   );

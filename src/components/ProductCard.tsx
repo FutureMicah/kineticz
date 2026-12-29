@@ -12,7 +12,7 @@ export function ProductCard({ product }: { product: Product }) {
     : 0;
 
   return (
-    <div className="relative rounded-3xl bg-card p-3 shadow-soft">
+    <div className="relative rounded-3xl bg-card p-3 shadow-soft lg:p-4">
       <Link
         to="/product/$productId"
         params={{ productId: product.id }}
