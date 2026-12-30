@@ -40,7 +40,7 @@ const fields: { key: keyof Customer; label: string; type?: string; placeholder: 
 const required: (keyof Customer)[] = ["name", "email", "phone", "addressLine", "city", "country"];
 
 function Checkout() {
-  const { cart, customer, saveCustomer, subtotal, shipping, total, ready } = useShop();
+  const { cart, customer, saveCustomer, subtotal, shipping, shippingZone, shippingEta, total, ready } = useShop();
   const navigate = useNavigate();
   const startPayment = useServerFn(createOrder);
 
@@ -101,6 +101,17 @@ function Checkout() {
       setBusy(false);
     }
   };
+
+  if (!ready) {
+    return (
+      <PhoneShell hideTabs>
+        <div aria-live="polite" className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          Loading your saved bag…
+        </div>
+      </PhoneShell>
+    );
+  }
 
   return (
     <PhoneShell hideTabs>
