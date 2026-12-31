@@ -2,7 +2,12 @@
 // Web Crypto only (pbkdf2 + hmac) so the same code runs on node and on the
 // cloudflare/edge runtime the shop deploys to.
 
-const PBKDF2_ITERATIONS = 120_000;
+// The deploy runtime rejects PBKDF2 iteration counts above 100000, so this is
+// the highest supported value. Hashing (create-admin) and verification (login)
+// both read this constant, and the stored hash records the count it used, so
+// existing rows keep verifying with whatever count they were created with.
+export const PBKDF2_MAX_ITERATIONS = 100_000;
+const PBKDF2_ITERATIONS = PBKDF2_MAX_ITERATIONS;
 const HASH_PREFIX = "pbkdf2-sha256";
 
 export const ADMIN_COOKIE = "kz_admin";
@@ -60,11 +65,17 @@ export async function verifyPassword(password: string, stored: string) {
   const key = await subtle().importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, [
     "deriveBits",
   ]);
-  const bits = await subtle().deriveBits(
-    { name: "PBKDF2", salt: salt as unknown as BufferSource, iterations, hash: "SHA-256" },
-    key,
-    256,
-  );
+  let bits: ArrayBuffer;
+  try {
+    bits = await subtle().deriveBits(
+      { name: "PBKDF2", salt: salt as unknown as BufferSource, iterations, hash: "SHA-256" },
+      key,
+      256,
+    );
+  } catch {
+    // Runtime refuses this iteration count: treat as a failed sign-in, not a 500.
+    return false;
+  }
   const candidate = toHex(bits);
   if (candidate.length !== expected.length) return false;
   let diff = 0;
