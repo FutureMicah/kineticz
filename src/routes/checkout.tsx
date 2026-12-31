@@ -40,7 +40,7 @@ const fields: { key: keyof Customer; label: string; type?: string; placeholder: 
 const required: (keyof Customer)[] = ["name", "email", "phone", "addressLine", "city", "country"];
 
 function Checkout() {
-  const { cart, customer, saveCustomer, subtotal, shipping, shippingZone, shippingEta, total, ready } = useShop();
+  const { cart, customer, saveCustomer, rememberOrder, subtotal, shipping, shippingZone, shippingEta, total, ready } = useShop();
   const navigate = useNavigate();
   const startPayment = useServerFn(createOrder);
 
@@ -94,6 +94,13 @@ function Checkout() {
         return;
       }
 
+      rememberOrder({
+        id: result.orderId,
+        reference: result.reference,
+        total: Number(total.toFixed(2)),
+        itemCount: cart.reduce((n, i) => n + i.qty, 0),
+      });
+
       window.location.href = result.payUrl;
     } catch (err) {
       console.error(err);
@@ -134,6 +141,9 @@ function Checkout() {
         <div className="rounded-3xl bg-card p-4 shadow-soft lg:p-6">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Delivery details
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+            No account needed. This is a guest checkout, your details are saved on this device only.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {fields.map((f) => (

@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ShopProvider } from "@/lib/store";
 import { Toaster } from "@/components/ui/sonner";
+import { ScreenshotReceipts } from "@/components/ScreenshotReceipts";
 
 function NotFoundComponent() {
   return (
@@ -125,6 +126,7 @@ function RootComponent() {
       <ShopProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <ScreenshotReceipts />
         <Toaster position="top-center" />
       </ShopProvider>
     </QueryClientProvider>

@@ -3,12 +3,13 @@ import { BadgeCheck, ChevronLeft, Heart, Minus, Plus, Star } from "lucide-react"
 import { useState } from "react";
 import { toast } from "sonner";
 import { CartButton, PhoneShell } from "@/components/PhoneShell";
-import { getProduct, money } from "@/lib/products";
+import { getShopProduct } from "@/lib/catalog.functions";
+import { money } from "@/lib/products";
 import { useShop } from "@/lib/store";
 
 export const Route = createFileRoute("/product/$productId")({
-  loader: ({ params }) => {
-    const product = getProduct(params.productId);
+  loader: async ({ params }) => {
+    const { product } = await getShopProduct({ data: { id: params.productId } });
     if (!product) throw notFound();
     return { product };
   },

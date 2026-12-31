@@ -43,6 +43,7 @@ function CartPage() {
           <p className="mt-4 text-sm font-semibold">Your cart is empty</p>
           <Link
             to="/explore"
+            search={{ query: "", category: "All", audience: "Everyone" }}
             className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground"
           >
             Start shopping

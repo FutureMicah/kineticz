@@ -2,10 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { CartButton, PhoneShell } from "@/components/PhoneShell";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/products";
+import { getShopProducts } from "@/lib/catalog.functions";
 import { useShop } from "@/lib/store";
 
 export const Route = createFileRoute("/wishlist")({
+  loader: async () => getShopProducts(),
   head: () => ({
     meta: [
       { title: "Your wishlist — KINETIC" },
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/wishlist")({
 });
 
 function Wishlist() {
+  const { products } = Route.useLoaderData();
   const { wishlist } = useShop();
   const list = products.filter((p) => wishlist.includes(p.id));
 
@@ -40,6 +42,7 @@ function Wishlist() {
           <p className="mt-1 text-xs text-muted-foreground">Tap the heart on any product to keep it here.</p>
           <Link
             to="/explore"
+            search={{ query: "", category: "All", audience: "Everyone" }}
             className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground"
           >
             Start browsing

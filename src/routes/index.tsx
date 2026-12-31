@@ -3,9 +3,11 @@ import { Menu, Search } from "lucide-react";
 import { useState } from "react";
 import { CartButton, PhoneShell } from "@/components/PhoneShell";
 import { ProductCard } from "@/components/ProductCard";
-import { categories, products } from "@/lib/products";
+import { getShopProducts } from "@/lib/catalog.functions";
+import { categories } from "@/lib/products";
 
 export const Route = createFileRoute("/")({
+  loader: async () => getShopProducts(),
   head: () => ({
     meta: [
       { title: "KINETIC — New Arrivals in Sneakers & Streetwear" },
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { products } = Route.useLoaderData();
   const [category, setCategory] = useState<string>("All");
   const list = category === "All" ? products : products.filter((p) => p.category === category);
 
@@ -39,7 +42,7 @@ function Home() {
           <Menu className="size-5" />
         </button>
         <div className="text-center">
-          <p className="text-xs text-muted-foreground">Welcome back</p>
+          <p className="text-xs text-muted-foreground">Welcome to KINETIC</p>
           <p className="text-sm font-bold tracking-tight">KINETIC</p>
         </div>
         <CartButton />
@@ -48,6 +51,7 @@ function Home() {
       <div className="px-5 pt-5 lg:px-0">
         <Link
           to="/explore"
+            search={{ query: "", category: "All", audience: "Everyone" }}
           className="flex items-center gap-3 rounded-full bg-card px-4 py-3.5 text-sm text-muted-foreground shadow-soft"
         >
           <Search className="size-4" />
@@ -63,6 +67,7 @@ function Home() {
           </h2>
           <Link
             to="/explore"
+            search={{ query: "", category: "All", audience: "Everyone" }}
             className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
           >
             Shop now
@@ -90,7 +95,7 @@ function Home() {
       <section className="px-5 pt-4 lg:px-0 lg:pt-8">
         <div className="flex items-baseline justify-between">
           <h1 className="text-lg font-extrabold tracking-tight">New Arrival</h1>
-          <Link to="/explore" className="text-xs font-semibold text-muted-foreground">
+          <Link to="/explore" search={{ query: "", category: "All", audience: "Everyone" }} className="text-xs font-semibold text-muted-foreground">
             See all
           </Link>
         </div>

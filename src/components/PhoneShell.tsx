@@ -7,7 +7,7 @@ const tabs = [
   { to: "/", label: "Home", icon: Home },
   { to: "/explore", label: "Explore", icon: Compass },
   { to: "/wishlist", label: "Wishlist", icon: Heart },
-  { to: "/profile", label: "Profile", icon: User },
+  { to: "/profile", label: "You", icon: User },
 ] as const;
 
 export function CartButton() {

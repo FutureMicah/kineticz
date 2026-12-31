@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { CartButton, PhoneShell } from "@/components/PhoneShell";
 import { ProductCard } from "@/components/ProductCard";
-import { audiences, categories, matchesAudience, products } from "@/lib/products";
+import { getShopProducts } from "@/lib/catalog.functions";
+import { audiences, categories, matchesAudience } from "@/lib/products";
 
 export const Route = createFileRoute("/explore")({
+  loader: async () => getShopProducts(),
   validateSearch: (search: Record<string, unknown>) => ({
     query: typeof search["query"] === "string" ? search["query"] : "",
     category: typeof search["category"] === "string" ? search["category"] : "All",
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/explore")({
 });
 
 function Explore() {
+  const { products } = Route.useLoaderData();
   const { query, category, audience } = Route.useSearch();
   const navigate = Route.useNavigate();
 

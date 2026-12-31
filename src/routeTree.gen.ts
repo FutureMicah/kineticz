@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -19,11 +20,18 @@ import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as ApiPublicPaymentCallbackRouteImport } from './routes/api/public/payment-callback'
+import { Route as ApiAdminReceiptsIdRouteImport } from './routes/api/admin/receipts.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiShopImageIdRouteImport } from './routes/api/shop/image.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -72,15 +80,26 @@ const ApiPublicPaymentCallbackRoute =
     path: '/api/public/payment-callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminReceiptsIdRoute = ApiAdminReceiptsIdRouteImport.update({
+  id: '/api/admin/receipts/$id',
+  path: '/api/admin/receipts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiShopImageIdRoute = ApiShopImageIdRouteImport.update({
+  id: '/api/shop/image/$id',
+  path: '/api/shop/image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
@@ -90,10 +109,13 @@ export interface FileRoutesByFullPath {
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payment-callback': typeof ApiPublicPaymentCallbackRoute
+  '/api/admin/receipts/$id': typeof ApiAdminReceiptsIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/shop/image/$id': typeof ApiShopImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
@@ -103,11 +125,14 @@ export interface FileRoutesByTo {
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payment-callback': typeof ApiPublicPaymentCallbackRoute
+  '/api/admin/receipts/$id': typeof ApiAdminReceiptsIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/shop/image/$id': typeof ApiShopImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/explore': typeof ExploreRoute
@@ -117,12 +142,15 @@ export interface FileRoutesById {
   '/order/$orderId': typeof OrderOrderIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/api/public/payment-callback': typeof ApiPublicPaymentCallbackRoute
+  '/api/admin/receipts/$id': typeof ApiAdminReceiptsIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/shop/image/$id': typeof ApiShopImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/explore'
@@ -132,10 +160,13 @@ export interface FileRouteTypes {
     | '/order/$orderId'
     | '/product/$productId'
     | '/api/public/payment-callback'
+    | '/api/admin/receipts/$id'
     | '/api/public/payments/webhook'
+    | '/api/shop/image/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/explore'
@@ -145,10 +176,13 @@ export interface FileRouteTypes {
     | '/order/$orderId'
     | '/product/$productId'
     | '/api/public/payment-callback'
+    | '/api/admin/receipts/$id'
     | '/api/public/payments/webhook'
+    | '/api/shop/image/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/explore'
@@ -158,11 +192,14 @@ export interface FileRouteTypes {
     | '/order/$orderId'
     | '/product/$productId'
     | '/api/public/payment-callback'
+    | '/api/admin/receipts/$id'
     | '/api/public/payments/webhook'
+    | '/api/shop/image/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ExploreRoute: typeof ExploreRoute
@@ -172,7 +209,9 @@ export interface RootRouteChildren {
   OrderOrderIdRoute: typeof OrderOrderIdRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ApiPublicPaymentCallbackRoute: typeof ApiPublicPaymentCallbackRoute
+  ApiAdminReceiptsIdRoute: typeof ApiAdminReceiptsIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiShopImageIdRoute: typeof ApiShopImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -182,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -247,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/receipts/$id': {
+      id: '/api/admin/receipts/$id'
+      path: '/api/admin/receipts/$id'
+      fullPath: '/api/admin/receipts/$id'
+      preLoaderRoute: typeof ApiAdminReceiptsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -254,11 +307,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/shop/image/$id': {
+      id: '/api/shop/image/$id'
+      path: '/api/shop/image/$id'
+      fullPath: '/api/shop/image/$id'
+      preLoaderRoute: typeof ApiShopImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ExploreRoute: ExploreRoute,
@@ -268,7 +329,9 @@ const rootRouteChildren: RootRouteChildren = {
   OrderOrderIdRoute: OrderOrderIdRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ApiPublicPaymentCallbackRoute: ApiPublicPaymentCallbackRoute,
+  ApiAdminReceiptsIdRoute: ApiAdminReceiptsIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiShopImageIdRoute: ApiShopImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

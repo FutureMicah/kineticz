@@ -41,7 +41,7 @@ export type Product = {
   category: "Footwear" | "Clothing" | "Bags" | "Jewelry" | "Accessories";
   gender: Gender;
   price: number;
-  oldPrice?: number;
+  oldPrice?: number | undefined;
   rating: number;
   reviews: string;
   store: string;
@@ -125,7 +125,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [GREY, BLACK, OLIVE],
-    description: "16L canvas pack with a padded laptop sleeve, side bottle pocket and hidden back zip.",
+    description:
+      "16L canvas pack with a padded laptop sleeve, side bottle pocket and hidden back zip.",
     image: backpackGrey,
   },
   {
@@ -216,7 +217,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [SILVER, GOLD],
-    description: "Fine silver-tone chain anklet with a hanging crystal droplet and a lobster clasp.",
+    description:
+      "Fine silver-tone chain anklet with a hanging crystal droplet and a lobster clasp.",
     image: anklet.url,
   },
   {
@@ -310,7 +312,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: ["30", "32", "34", "36"],
     colors: [SAND, OLIVE, BLACK],
-    description: "Cotton twill cargos with a relaxed straight leg, flap thigh pockets and a tonal button waist.",
+    description:
+      "Cotton twill cargos with a relaxed straight leg, flap thigh pockets and a tonal button waist.",
     image: cargoPants,
   },
   {
@@ -325,7 +328,8 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: ["8", "9", "10", "11", "12"],
     colors: [WHITE, GREY],
-    description: "Layered chunky midsole with a mixed mesh and leather upper. Loud silhouette, quiet colourway.",
+    description:
+      "Layered chunky midsole with a mixed mesh and leather upper. Loud silhouette, quiet colourway.",
     image: whiteSneakers,
   },
   {
@@ -339,7 +343,8 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: apparel,
     colors: [GREY, BLACK, NAVY],
-    description: "Brushed-back fleece hoodie with a double-layer hood, kangaroo pocket and dropped shoulders.",
+    description:
+      "Brushed-back fleece hoodie with a double-layer hood, kangaroo pocket and dropped shoulders.",
     image: greyHoodie,
   },
   {
@@ -382,7 +387,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [BLACK, COCOA],
-    description: "Low-profile leather bifold with six card slots, a full-length note pocket and RFID blocking.",
+    description:
+      "Low-profile leather bifold with six card slots, a full-length note pocket and RFID blocking.",
     image: wallet,
   },
   {
@@ -397,12 +403,13 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: ["30", "32", "34", "36"],
     colors: [NAVY, BLACK],
-    description: "Dark rinse stretch denim cut slim through the leg with contrast stitching and a leather patch.",
+    description:
+      "Dark rinse stretch denim cut slim through the leg with contrast stitching and a leather patch.",
     image: denimJeans,
   },
   {
     id: "train-running-shorts",
-    name: "Train 5\" Running Shorts",
+    name: 'Train 5" Running Shorts',
     category: "Clothing",
     gender: "Men",
     price: 32,
@@ -456,7 +463,8 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: apparel,
     colors: [BLACK, SAND],
-    description: "Fine satin pleats with an elastic waist that falls straight and swings with every step.",
+    description:
+      "Fine satin pleats with an elastic waist that falls straight and swings with every step.",
     image: midiSkirt,
   },
   {
@@ -471,7 +479,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: ["6", "7", "8", "9"],
     colors: [TAN, BLACK],
-    description: "Strappy sandal on a stable 3-inch block heel with a padded footbed and ankle buckle.",
+    description:
+      "Strappy sandal on a stable 3-inch block heel with a padded footbed and ankle buckle.",
     image: heeledSandals,
   },
   {
@@ -499,7 +508,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [SAND, WHITE],
-    description: "Hand-woven raffia shoulder bag with a soft slouch, cotton lining and a magnetic top.",
+    description:
+      "Hand-woven raffia shoulder bag with a soft slouch, cotton lining and a magnetic top.",
     image: strawBag,
   },
   {
@@ -514,7 +524,8 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: apparel,
     colors: [WHITE, BLACK, OLIVE],
-    description: "High-waist ribbed leggings with a V-back seam, squat-proof knit and a hidden waist pocket.",
+    description:
+      "High-waist ribbed leggings with a V-back seam, squat-proof knit and a hidden waist pocket.",
     image: leggings,
   },
   {
@@ -528,7 +539,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [{ name: "Tortoise", value: "oklch(0.52 0.09 60)" }, BLACK],
-    description: "Oversized square acetate frames with gradient brown UV400 lenses and gold rivets.",
+    description:
+      "Oversized square acetate frames with gradient brown UV400 lenses and gold rivets.",
     image: tortoiseSunglasses,
   },
   {
@@ -557,7 +569,8 @@ export const products: Product[] = [
     store: "Velora Store",
     sizes: oneSize,
     colors: [GOLD, SILVER],
-    description: "Two-strand gold-plated chain with brushed and fluted coin pendants, plus an extender.",
+    description:
+      "Two-strand gold-plated chain with brushed and fluted coin pendants, plus an extender.",
     image: pendantNecklace,
   },
   {
@@ -572,12 +585,20 @@ export const products: Product[] = [
     store: "Kinetic Official",
     sizes: apparel,
     colors: [SAND, BLACK],
-    description: "Double-breasted cotton-blend trench with a storm flap, belted cuffs and deep patch pockets.",
+    description:
+      "Double-breasted cotton-blend trench with a storm flap, belted cuffs and deep patch pockets.",
     image: trenchCoat,
   },
 ];
 
-export const categories = ["All", "Footwear", "Clothing", "Bags", "Jewelry", "Accessories"] as const;
+export const categories = [
+  "All",
+  "Footwear",
+  "Clothing",
+  "Bags",
+  "Jewelry",
+  "Accessories",
+] as const;
 export const audiences = ["Everyone", "Women", "Men"] as const;
 
 export function matchesAudience(product: Product, audience: string) {
