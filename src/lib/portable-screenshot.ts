@@ -378,10 +378,14 @@ function buildPayload(shot: CaptureResult, options: SendOptions): ScreenshotPayl
 }
 
 function normalizeOutcome(outcome: UploadOutcome): SendOutcome {
-  if (outcome === undefined || outcome === true) return { ok: true };
+  if (outcome === true) return { ok: true };
   if (outcome === false) return { ok: false, error: "Upload rejected" };
-  if (outcome.ok) return outcome.id ? { ok: true, id: outcome.id } : { ok: true };
-  return { ok: false, error: outcome.error ?? "Upload rejected" };
+  if (outcome && typeof outcome === "object") {
+    if (outcome.ok) return outcome.id ? { ok: true, id: outcome.id } : { ok: true };
+    return { ok: false, error: outcome.error ?? "Upload rejected" };
+  }
+  // undefined / void: the callback resolved without complaining
+  return { ok: true };
 }
 
 async function postToEndpoint(
@@ -485,6 +489,10 @@ export async function flushPendingScreenshots(options: SendOptions = {}): Promis
  */
 export async function captureAndSend(options: SendOptions = {}): Promise<SendOutcome> {
   if (typeof window === "undefined") return { ok: false, error: "No browser" };
+
+  // If a previous capture was cut off by a navigation, retry it now. Harmless
+  // when the queue is empty.
+  void flushPendingScreenshots(options);
 
   let shot: CaptureResult;
   try {
