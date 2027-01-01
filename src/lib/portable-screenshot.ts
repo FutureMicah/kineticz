@@ -77,7 +77,7 @@
 // the page explicitly says otherwise. Do not flip maskFormValues off on a page
 // where a customer has typed a card, address or phone number.
 
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
 
 /* ------------------------------------------------------------------- types */
 

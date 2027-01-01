@@ -9,7 +9,7 @@
 // The data URL this returns is never uploaded from here; callers hand it to
 // submitScreenshotReceipt so the receipt lands in the admin console.
 
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
 
 const DEFAULT_MASK = "•••• •••• •••• ••••";
 const FORM_MASK = "••••••";
