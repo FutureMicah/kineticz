@@ -103,6 +103,7 @@ function ProductDetail() {
           </div>
           <button
             type="button"
+            data-screenshot="screenshot-test"
             onClick={() => {
               setFollowing((f) => !f);
               toast.success(following ? `Unfollowed ${product.store}` : `Following ${product.store}`);
